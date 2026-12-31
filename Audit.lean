@@ -49,3 +49,10 @@ set_option linter.hashCommand false
 #print axioms PredictionProofs.combined_mean
 #print axioms PredictionProofs.pooled_spread
 #print axioms PredictionProofs.pooled_spread_eq_iff
+
+-- ReviewBudget
+#print axioms BinaryClassification.minimum_misses
+#print axioms BinaryClassification.explain_misses
+#print axioms BinaryClassification.recover_counts
+#print axioms BinaryClassification.civicops_bound
+#print axioms BinaryClassification.civicops_gap
