@@ -1,5 +1,7 @@
 # When is a least squares line unique?
 
+[![Lean proofs](https://github.com/Bmowville/lean-prediction-proofs/actions/workflows/proofs.yml/badge.svg?branch=main)](https://github.com/Bmowville/lean-prediction-proofs/actions/workflows/proofs.yml)
+
 Suppose three flights all left 10 minutes late. They arrived 2, 2 and 8 minutes
 late. The best single prediction for those flights is 4 minutes. Two different
 lines make that prediction.

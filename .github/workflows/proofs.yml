@@ -1,0 +1,49 @@
+name: Lean proofs
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the version in lean-toolchain
+        run: |
+          set -eu
+          sudo apt-get update -q
+          sudo apt-get install -y elan
+          lean --version
+      - name: Build and inspect the proofs
+        run: |
+          set -eo pipefail
+          lake exe cache get
+          lake build
+          lake env lean -DwarningAsError=true Audit.lean | tee audit.txt
+          python3 - <<'PY'
+          import pathlib, re
+          lines = pathlib.Path("audit.txt").read_text().splitlines()
+          expected = [line.split()[-1] for line in pathlib.Path("Audit.lean").read_text().splitlines()
+                      if line.startswith("#print axioms ")]
+          seen = []
+          for line in lines:
+              match = re.fullmatch(r"'([^']+)' depends on axioms: \[([^\]]*)\]", line)
+              if match:
+                  seen.append(match[1])
+                  extra = set(match[2].split(", ")) - {"propext", "Quot.sound", "Classical.choice"}
+                  if extra:
+                      raise SystemExit(f"Unexpected assumptions in {match[1]}: {extra}")
+          if not expected or sorted(seen) != sorted(expected):
+              raise SystemExit("The audit did not cover every listed theorem.")
+          print(f"Checked {len(seen)} public theorems.")
+          PY
+      - name: Run the flight classification check
+        run: lake env lean --run PredictionProofs/ConfusionMatrix.lean
