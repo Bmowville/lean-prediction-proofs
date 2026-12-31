@@ -18,6 +18,22 @@ They disagree about a flight that leaves 20 minutes late.
 [The worked examples](PredictionProofs/Examples.lean) check both claims in
 Lean 4 with Mathlib. All flight data here are fictional.
 
+## How many delayed requests can a team catch?
+
+In a [New York City 311 test sample](https://github.com/Bmowville/civicops-ml/blob/9cc81b960c8ba969a90958491c29be5f08ceccbc/reports/baseline_metrics.json), 26,679 of 136,083 requests stayed open longer than a week.
+The model ranked 13,609 requests in its top group. Suppose a team can review that many requests.
+
+Even a perfect ranking would leave at least 13,070 delays outside the queue. The actual ranking left 16,077 out. The difference is 3,007, exactly the number of slots used by requests that closed within a week.
+
+| Outcome | In the top group | Outside it |
+| --- | ---: | ---: |
+| Open longer than a week | 10,602 | 16,077 |
+| Closed within a week | 3,007 | 106,397 |
+
+[ReviewBudget.lean](PredictionProofs/ReviewBudget.lean) proves the lower bound for any ranking. It also proves that only one table matches the counts and rounded rates in `models.logistic_no_geography.test`. The inputs are `rows`, `positives` and the values of `reviewed`, `precision` (0.779043) and `recall` (0.397391) under `top_10_percent`.
+
+The proof takes those published figures as inputs. It checks the arithmetic and the limits of a fixed review budget. It cannot confirm how the city recorded each case or predict how reviewing a case would change the outcome.
+
 ## The main result
 
 For any nonempty finite sample of real numbers, a least squares line with an
